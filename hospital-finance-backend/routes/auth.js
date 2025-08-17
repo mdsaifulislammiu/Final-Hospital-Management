@@ -23,12 +23,10 @@ router.post('/register', [
   // Check if user already exists
   db.get('SELECT id FROM users WHERE username = ?', [username], (err, row) => {
     if (err) {
-      db.close();
       return res.status(500).json({ error: 'Database error' });
     }
 
     if (row) {
-      db.close();
       return res.status(400).json({ error: 'Username already exists' });
     }
 
@@ -37,7 +35,6 @@ router.post('/register', [
     db.run('INSERT INTO users (username, password, role) VALUES (?, ?, ?)', 
       [username, hashedPassword, role], function(err) {
       if (err) {
-        db.close();
         return res.status(500).json({ error: 'Failed to create user' });
       }
 
@@ -47,7 +44,6 @@ router.post('/register', [
         { expiresIn: '24h' }
       );
 
-      db.close();
       res.status(201).json({
         message: 'User created successfully',
         token,
@@ -72,12 +68,10 @@ router.post('/login', [
 
   db.get('SELECT * FROM users WHERE username = ?', [username], (err, user) => {
     if (err) {
-      db.close();
       return res.status(500).json({ error: 'Database error' });
     }
 
     if (!user || !bcrypt.compareSync(password, user.password)) {
-      db.close();
       return res.status(401).json({ error: 'Invalid credentials' });
     }
 
@@ -87,7 +81,6 @@ router.post('/login', [
       { expiresIn: '24h' }
     );
 
-    db.close();
     res.json({
       message: 'Login successful',
       token,
